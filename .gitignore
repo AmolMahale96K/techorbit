@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+*.db
+*.db-shm
+*.db-wal
+*.tsbuildinfo
+private_uploads/
+.env*
+!.env.example
+npm-debug.log*

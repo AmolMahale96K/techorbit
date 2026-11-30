@@ -24,8 +24,9 @@ export function getAdminNote(slug: string) {
 }
 
 export function hasNoteAccess(userId: string | null, noteId: string, accessType: string, status: string, role?: string) {
-  if (status !== "published" && role !== "admin") return false;
-  if (role === "admin" || accessType === "free") return true;
+  const isStaff = ["admin", "super_admin", "content_manager", "support_staff"].includes(role || "");
+  if (status !== "published" && !isStaff) return false;
+  if (isStaff || accessType === "free") return true;
   if (!userId) return false;
   return Boolean(getDb().prepare("SELECT 1 FROM entitlements WHERE user_id = ? AND note_id = ?").get(userId, noteId));
 }

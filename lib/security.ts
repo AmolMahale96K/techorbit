@@ -3,7 +3,13 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 
-export type User = { id: string; name: string; email: string; role: "admin" | "learner"; status: "active" | "suspended" };
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: "admin" | "super_admin" | "content_manager" | "support_staff" | "learner";
+  status: "active" | "suspended";
+};
 const COOKIE_NAME = "techorbit_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
@@ -64,8 +70,18 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export async function requireAdmin() {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") return null;
+  if (!user || !["admin", "super_admin", "content_manager"].includes(user.role)) return null;
   return user;
+}
+
+export async function requireStaff() {
+  const user = await getCurrentUser();
+  if (!user || !["admin", "super_admin", "content_manager", "support_staff"].includes(user.role)) return null;
+  return user;
+}
+
+export function isStaffRole(role: string | undefined) {
+  return Boolean(role && ["admin", "super_admin", "content_manager", "support_staff"].includes(role));
 }
 
 export function originIsAllowed(request: Request) {

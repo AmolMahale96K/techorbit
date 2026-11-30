@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, Compass, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock3, Compass, Target } from "lucide-react";
 import { learningPaths } from "@/lib/courses";
+import { getCourseLessonGroups } from "@/lib/course-progress";
+import { getCurrentUser } from "@/lib/security";
+import { CourseProgress } from "@/components/course-progress";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 
 type PageProps = { params: Promise<{ slug: string }> };
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return learningPaths.map(({ slug }) => ({ slug }));
@@ -23,6 +28,22 @@ export default async function LearningPathPage({ params }: PageProps) {
   const path = learningPaths.find((item) => item.slug === slug);
   if (!path) notFound();
 
+  const user = await getCurrentUser();
+  const rows = getCourseLessonGroups(user?.id || "", slug);
+  const progressModules = path.modules.map((module, moduleIndex) => {
+    const moduleId = `${slug}-module-${moduleIndex + 1}`;
+    return {
+      id: moduleId,
+      title: module.title,
+      description: module.description,
+      lessons: rows.filter((row) => row.module_id === moduleId).map((row) => ({
+        id: row.lesson_id,
+        title: row.lesson_title,
+        preview: Boolean(row.is_preview),
+        completed: Boolean(row.completed),
+      })),
+    };
+  });
   const Icon = path.icon;
 
   return (
@@ -61,9 +82,13 @@ export default async function LearningPathPage({ params }: PageProps) {
                   <span><span className={`path-fact-icon tone-${path.tone}`}><Icon size={15} /></span>{path.level}</span>
                   <span><Clock3 size={15} /> {path.lessonCount} lessons</span>
                   <span><Compass size={15} /> Self-paced roadmap</span>
+                  <span>{path.price_cents ? `₹${(path.price_cents / 100).toLocaleString("en-IN")} one-time` : "Free path"}</span>
                 </div>
                 <div className="path-actions">
-                  <Link className="button button-primary" href="/notes">Explore study notes <ArrowRight size={16} /></Link>
+                  {path.price_cents > 0
+                    ? <AddToCartButton course={{ slug: path.slug, title: path.title, price_cents: path.price_cents }} />
+                    : <Link className="button button-primary" href="/register">Start this free path <ArrowRight size={16} /></Link>}
+                  <Link className="button button-quiet" href="/notes">Study notes <ArrowRight size={16} /></Link>
                   <a className="button button-quiet" href="#path-curriculum">View curriculum <ArrowRight size={16} /></a>
                 </div>
               </div>
@@ -95,24 +120,9 @@ export default async function LearningPathPage({ params }: PageProps) {
                 <span className="path-section-icon"><Clock3 size={17} /></span>
                 <div><span className="eyebrow">FOLLOW THE THREAD</span><h2>Curriculum preview</h2></div>
               </div>
-              <p className="path-section-lead">{path.modules.length} modules · {path.lessonCount} lessons · Open a module to explore its topics.</p>
+              <p className="path-section-lead">{path.modules.length} modules · {path.lessonCount} lessons · Preview the first lesson and track your progress.</p>
               <div className="path-modules">
-                {path.modules.map((module, index) => (
-                  <details className="path-module" key={module.title} open={index === 0}>
-                    <summary>
-                      <span className="path-module-number">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="path-module-copy">
-                        <b>{module.title}</b>
-                        <small>{module.description}</small>
-                      </span>
-                      <span className="path-module-count">{module.lessons.length} lessons</span>
-                      <ChevronDown className="path-module-chevron" size={18} />
-                    </summary>
-                    <ol className="path-lesson-list">
-                      {module.lessons.map((lesson) => <li key={lesson}><span className="path-lesson-dot" />{lesson}</li>)}
-                    </ol>
-                  </details>
-                ))}
+                <CourseProgress courseSlug={slug} priceCents={path.price_cents} signedIn={Boolean(user)} modules={progressModules} />
               </div>
             </section>
 

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { BookOpenCheck, Braces, Cloud, Cpu, Database, Network, Sparkles } from "lucide-react";
+import { BookOpenCheck, Braces, Cloud, Cpu, Database, Network, ShieldCheck, Sparkles } from "lucide-react";
 
 export type LearningModule = {
   title: string;
@@ -12,6 +12,9 @@ export type CourseItem = {
   title: string;
   category: string;
   level: string;
+  difficulty: "beginner" | "intermediate" | "advanced";
+  price_cents: number;
+  popularity: number;
   icon: ComponentType<{ size?: number }>;
   tone: string;
   lessonCount: number;
@@ -28,6 +31,9 @@ export const learningPaths: CourseItem[] = [
     title: "Python Programming",
     category: "Programming",
     level: "Beginner friendly",
+    difficulty: "beginner",
+    price_cents: 0,
+    popularity: 96,
     icon: Braces,
     tone: "violet",
     lessonCount: 24,
@@ -53,6 +59,9 @@ export const learningPaths: CourseItem[] = [
     title: "SQL & Database Design",
     category: "Databases",
     level: "Beginner to intermediate",
+    difficulty: "beginner",
+    price_cents: 79900,
+    popularity: 91,
     icon: Database,
     tone: "cyan",
     lessonCount: 18,
@@ -78,6 +87,9 @@ export const learningPaths: CourseItem[] = [
     title: "Cloud Computing Essentials",
     category: "Cloud & DevOps",
     level: "All levels",
+    difficulty: "intermediate",
+    price_cents: 99900,
+    popularity: 88,
     icon: Cloud,
     tone: "blue",
     lessonCount: 20,
@@ -103,6 +115,9 @@ export const learningPaths: CourseItem[] = [
     title: "Computer Networks",
     category: "Networking",
     level: "Beginner friendly",
+    difficulty: "beginner",
+    price_cents: 0,
+    popularity: 84,
     icon: Network,
     tone: "amber",
     lessonCount: 16,
@@ -127,6 +142,9 @@ export const learningPaths: CourseItem[] = [
     title: "Operating Systems",
     category: "Computer Science",
     level: "All levels",
+    difficulty: "intermediate",
+    price_cents: 0,
+    popularity: 81,
     icon: Cpu,
     tone: "cyan",
     lessonCount: 14,
@@ -151,6 +169,9 @@ export const learningPaths: CourseItem[] = [
     title: "AI Concepts, Clearly",
     category: "Artificial Intelligence",
     level: "Beginner friendly",
+    difficulty: "beginner",
+    price_cents: 0,
+    popularity: 89,
     icon: Sparkles,
     tone: "violet",
     lessonCount: 12,
@@ -168,6 +189,32 @@ export const learningPaths: CourseItem[] = [
       { title: "How models learn", description: "Understand the role of examples, training and evaluation.", lessons: ["Features, labels and datasets", "Training and inference", "Test data and model evaluation"] },
       { title: "Generative AI", description: "Explore what language and image generation systems do.", lessons: ["Tokens and language models", "Prompts and generated responses", "Hallucinations and verification"] },
       { title: "Use AI responsibly", description: "Balance usefulness with limitations and human judgment.", lessons: ["Bias, privacy and data care", "Human review and accountability", "Choose a task that fits AI"] },
+    ],
+  },
+  {
+    slug: "cyber-security-foundations",
+    title: "Cyber Security Foundations",
+    category: "Cyber Security",
+    level: "Beginner friendly",
+    difficulty: "beginner",
+    price_cents: 0,
+    popularity: 86,
+    icon: ShieldCheck,
+    tone: "blue",
+    lessonCount: 12,
+    description: "Build safer digital habits and understand the foundations of security.",
+    overview: "Learn the language of cyber security, recognize common risks, and understand practical ways to protect accounts, devices, and information.",
+    prerequisites: "No security experience required. Curiosity and care are enough to begin.",
+    outcomes: [
+      "Explain basic security concepts such as risk, threat, and vulnerability.",
+      "Use stronger authentication and safer account practices.",
+      "Recognize common social engineering and malware warning signs.",
+      "Understand how updates, backups, and least privilege reduce risk.",
+    ],
+    modules: [
+      { title: "Security essentials", description: "Build a practical vocabulary for everyday digital safety.", lessons: ["Security goals: confidentiality, integrity and availability", "Threats, vulnerabilities and risk", "Think in layers of protection"] },
+      { title: "Protect accounts and devices", description: "Reduce the most common risks with safer defaults.", lessons: ["Passphrases and password managers", "Multi-factor authentication", "Updates, backups and device locks"] },
+      { title: "Spot and respond to risk", description: "Recognize common warning signs and respond thoughtfully.", lessons: ["Phishing and social engineering", "Safer browsing and downloads", "Report, recover and learn"] },
     ],
   },
 ];

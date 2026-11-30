@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { requireAdmin } from "@/lib/security";
+import { requireStaff } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Administrator access is required." }, { status: 403 });
+  if (!await requireStaff()) return NextResponse.json({ error: "Administrator access is required." }, { status: 403 });
   const db = getDb();
   const summary = db.prepare(`SELECT
     (SELECT COUNT(*) FROM users WHERE role='learner') AS learners,

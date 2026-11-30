@@ -1,11 +1,34 @@
 "use client";
 
 import type { PointerEvent } from "react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Braces, Cloud, Database, Sparkles } from "lucide-react";
+
+const OrbitDepth = dynamic(() => import("@/components/orbit-depth"), {
+  ssr: false,
+  loading: () => null,
+});
 
 export function OrbitScene() {
   const sceneRef = useRef<HTMLDivElement>(null);
+  const [loadDepth, setLoadDepth] = useState(false);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || !("IntersectionObserver" in window)) {
+      setLoadDepth(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setLoadDepth(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "120px" });
+    observer.observe(scene);
+    return () => observer.disconnect();
+  }, []);
 
   function moveScene(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || !sceneRef.current) return;
@@ -34,6 +57,7 @@ export function OrbitScene() {
       aria-label="Interactive TechOrbit learning universe"
     >
       <div className="scene-cursor-glow" />
+      {loadDepth && <div className="hero-3d-accent"><OrbitDepth /></div>}
       <div className="orbit orbit-outer" />
       <div className="orbit orbit-inner" />
       <div className="hero-center">

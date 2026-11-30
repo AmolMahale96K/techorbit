@@ -1,6 +1,25 @@
 # TechOrbit Learning
 
-A full-stack Next.js starter for the TechOrbit learning platform. Its responsive interface uses an aurora-and-grid visual style, glass-like panels, a guided learning flow, an interactive pointer-responsive 3D scene, and a persistent light/dark theme toggle. Each learning path has a dedicated overview, outcomes, and expandable curriculum preview. The app also includes course discovery, a searchable notes library, account registration and sign-in, a protected PDF reader, and an administrator workspace for PDF management, learner access grants, and reader analytics.
+A Next.js App Router learning platform for TechOrbit. It includes a responsive dark/light design system, a CSS-first hero with a lazily loaded React Three Fiber accent, course and notes discovery, course progress, learner accounts, protected PDF access, and an administrator workspace for notes and access grants.
+
+## Project and data plan
+
+```text
+app/                    App Router pages and server-verified API routes
+  api/                  Auth, private notes, progress, and admin endpoints
+  courses/              Searchable catalogue and course detail pages
+  notes/                 Searchable notes library and protected reader
+  dashboard/             Learner progress and library
+components/             Shared UI and client-only interactions
+lib/                    SQLite demo data, authentication, and access helpers
+supabase/schema.sql      PostgreSQL schema and initial row-level security
+data/                    Local SQLite database (not the production data store)
+private_uploads/         Private PDF files, outside public/
+```
+
+The normalized production model in `supabase/schema.sql` uses Supabase Auth IDs in `profiles` and relates courses → modules → lessons, notes → versions, plans → memberships, orders → items → payments, entitlements, coupons, learning progress, analytics events, and the admin audit log. Monetary values are integer cents; payment and entitlement writes are intended to be server-only. Configure a private Supabase Storage bucket for PDFs and issue short-lived signed URLs only after server-side entitlement checks.
+
+The runnable local demo currently uses SQLite for its existing authentication and private-PDF features, and seeds the course/module/lesson catalogue into SQLite on first course-progress access. The SQL file describes the PostgreSQL/Supabase target; it does not switch the local runtime to Supabase by itself. Configure the Supabase project and authenticated server adapter before using it as production storage.
 
 ## Requirements
 
@@ -18,7 +37,7 @@ A full-stack Next.js starter for the TechOrbit learning platform. Its responsive
    npm run dev
    ```
 
-4. Open `http://localhost:3000`, sign in with the configured administrator credentials, and visit **Admin workspace** to upload PDFs.
+4. Open `http://localhost:3000`, create a learner account, or sign in with the configured administrator credentials and visit **Admin workspace** to upload PDFs.
 
 SQLite is initialized automatically at `DATABASE_PATH` (default `./data/techorbit.db`); uploaded PDFs are stored outside `public/` at `PRIVATE_UPLOAD_DIR` (default `./private_uploads`). Back up both locations. Set the environment variables to absolute, durable paths in production.
 
@@ -32,7 +51,8 @@ The reader uses the browser's built-in PDF viewer for page navigation and zoom, 
 
 - Use HTTPS, a strong unique session secret, a strong administrator password, a persistent private volume, and a single application instance for the included SQLite/in-process rate limiter. For multi-instance/serverless production, replace SQLite and local file storage with a shared database and private object storage.
 - Authentication includes password hashing, signed HttpOnly/SameSite cookies, origin checks, and basic per-process login throttling. Email verification, password recovery, two-factor authentication, and transactional email need a configured provider before public launch.
-- Premium checkout is not enabled. Do not promise or accept payment for paid notes until a payment provider is integrated and payment confirmation is verified server-side. Admin-granted entitlements are intended for support or verified off-platform purchases.
+- Paid checkout is disabled. The cart is a browser-side preview with automatic bundle discount calculation; it does not create an order or accept payment. Do not promise or accept payment until a provider is integrated and orders, coupons, tax, webhook signatures, and idempotency are verified server-side.
+- The home page deliberately does not show fabricated testimonials. Add testimonials only after collecting and verifying learner consent.
 - Review Terms, Privacy, Refund and Contact policies, file scanning, backups, retention, and payment/tax obligations before launch.
 
 ## Commands
